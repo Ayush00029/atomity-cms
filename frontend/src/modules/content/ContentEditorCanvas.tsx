@@ -196,6 +196,7 @@ function ContentEditor({
   const [slugError, setSlugError] = useState<string | undefined>();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [focusRequest, setFocusRequest] = useState<{ includePublishProblems: boolean } | null>(null);
+  const [restoreCount, setRestoreCount] = useState(0);
   const handledFocusRef = useRef<{ includePublishProblems: boolean } | null>(null);
 
 
@@ -227,6 +228,7 @@ function ContentEditor({
       setPost({ ...post, version: recoveryDraft.baseVersion });
     }
     setRecoveryDraft(null);
+    setRestoreCount((count) => count + 1);
   };
 
   const discardRecoveryDraft = () => {
@@ -538,7 +540,12 @@ function ContentEditor({
               )}
             </div>
           </div>
-          <RichTextEditor value={form.content} onChange={onContentChange} />
+          <RichTextEditor
+            key={restoreCount}
+            value={form.content}
+            onChange={onContentChange}
+            focusEndOnMount={restoreCount > 0}
+          />
           {contentProblem && isDocEmpty(form.content) && (
             <p className="text-[11px] text-error-text" role="alert">
               Add some content to publish.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import {
   Bold,
@@ -32,13 +32,16 @@ import { insertImage } from "./insertImage";
 export interface RichTextEditorProps {
   value: ContentDoc;
   onChange: (doc: ContentDoc) => void;
+  /** Focus the editor at the end once it mounts (used when restoring a recovery draft). */
+  focusEndOnMount?: boolean;
 }
 
 /**
  * The content body editor. Content goes in and out as Tiptap JSON — the format the
  * backend stores — never HTML.
  */
-export function RichTextEditor({ value, onChange }: RichTextEditorProps) {
+export function RichTextEditor({ value, onChange, focusEndOnMount = false }: RichTextEditorProps) {
+  const didFocusOnMount = useRef(false);
   const editor = useEditor({
     extensions: editorExtensions,
     content: value,
@@ -49,6 +52,13 @@ export function RichTextEditor({ value, onChange }: RichTextEditorProps) {
       attributes: { class: "post-content", "aria-label": "Content", "aria-multiline": "true", role: "textbox","data-field-target": "body", },
     },
   });
+
+  useEffect(() => {
+    if (!editor || !focusEndOnMount || didFocusOnMount.current) return;
+    didFocusOnMount.current = true;
+    editor.commands.focus("end", { scrollIntoView: false });
+    editor.view.dom.focus({ preventScroll: true });
+  }, [editor, focusEndOnMount]);
 
   return (
     <div
